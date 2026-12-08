@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="../RegulatedWorkflow.Core/RegulatedWorkflow.Core.csproj" />
+  </ItemGroup>
+
+</Project>
