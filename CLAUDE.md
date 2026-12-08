@@ -92,6 +92,7 @@ The owner drives; Claude plans, builds and reports. Full rules: `.claude/rules/w
 - **Git is read-only for Claude.** The owner runs every git write. `/handoff` prepares the commands.
 - **Independent review.** `/review T-0NN` runs the ticket-reviewer in a fresh context; it verifies each
   acceptance criterion with its own evidence and writes `docs/reviews/`.
+- After a review returns PASS, give the owner a commit message and commands based on the staged changes.
 - Never weaken, skip or delete a test to make it pass. If a test exposes a design problem, stop and tell me.
 - When a security trade-off is unclear, ask rather than guess.
 - If a hook blocks you, stop and explain; don't route around it.
