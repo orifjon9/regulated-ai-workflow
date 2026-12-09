@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using RegulatedWorkflow.Core.Evidence;
+using RegulatedWorkflow.Core.Risk;
 using RegulatedWorkflow.Core.Stores;
 
 namespace RegulatedWorkflow.Core;
@@ -15,6 +16,11 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IEvidenceStore>(_ => new InMemoryEvidenceStore(SeedData.Documents));
         services.AddSingleton<InjectionDetector>();
         services.AddSingleton<EvidenceService>();
+        services.AddSingleton<IRiskModel, MockRiskModel>();
+        services.AddSingleton<RiskPromptBuilder>();
+        services.AddSingleton<RiskOutputParser>();
+        services.AddSingleton<RiskRules>();
+        services.AddSingleton<RiskEvaluator>();
         return services;
     }
 }
