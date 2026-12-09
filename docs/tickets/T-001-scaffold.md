@@ -1,7 +1,7 @@
 ---
 id: T-001
 title: Scaffold the solution
-status: in_review
+status: done
 tier: core
 depends_on: []
 spec: ["SPEC §1", "CLAUDE.md Stack", "CLAUDE.md Layout"]
@@ -48,3 +48,5 @@ An empty, building solution with the projects, strict compiler settings and only
 - 2026-12-08 11:50 · ticket-reviewer · review 1: VERDICT PASS (docs/reviews/T-001-review-1.md)
 - 2026-12-08 11:56 · ticket-reviewer · review 2: VERDICT PASS (docs/reviews/T-001-review-2.md)
 - 2026-12-08 11:59 · owner · committed d53d43c "chore(scaffold): add .NET 10 solution skeleton"
+- 2026-12-08 22:16 · owner · status in_review → done (detected)
+- 2026-12-08 22:17 · ticket-reviewer · review 3: VERDICT PASS (docs/reviews/T-001-review-3.md)

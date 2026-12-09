@@ -43,7 +43,8 @@ One or two sentences: the outcome, not the steps.
 | in_progress → in_review | Claude, when build and tests are green |
 | in_review → done / changes_requested | Owner, after reading the independent review |
 
-The write hook enforces this table. Once a ticket leaves `draft`, only its status line, checkboxes and new
+The owner changes status either in the editor or with `/ticket T-0NN <status>` (handled by the `ticket-command`
+hook before Claude sees it; `done` requires the latest review to be PASS). The write hook enforces this table. Once a ticket leaves `draft`, only its status line, checkboxes and new
 `## Log` lines may change.
 
 ## The log

@@ -11,6 +11,7 @@ Read before changing code:
 - `docs/DECISIONS.md` — why things are the way they are
 - `docs/tickets/` — the approved work. Nothing is built without an approved ticket.
 - `.claude/rules/workflow.md` — how we work (always loaded)
+- `docs/ENGINEERING_GUIDE.md` — the owner's guide to the workflow (for humans; you follow this file and the rules)
 
 ## Time box
 The exercise targets 30–60 minutes of build. Small and sharp beats big.
@@ -92,7 +93,6 @@ The owner drives; Claude plans, builds and reports. Full rules: `.claude/rules/w
 - **Git is read-only for Claude.** The owner runs every git write. `/handoff` prepares the commands.
 - **Independent review.** `/review T-0NN` runs the ticket-reviewer in a fresh context; it verifies each
   acceptance criterion with its own evidence and writes `docs/reviews/`.
-- After a review returns PASS, give the owner a commit message and commands based on the staged changes.
 - Never weaken, skip or delete a test to make it pass. If a test exposes a design problem, stop and tell me.
 - When a security trade-off is unclear, ask rather than guess.
 - If a hook blocks you, stop and explain; don't route around it.
@@ -104,6 +104,7 @@ The owner drives; Claude plans, builds and reports. Full rules: `.claude/rules/w
 | `/plan-tickets [focus]` | owner | ticket-planner drafts tickets from SPEC (drafts only) |
 | `/review-plan` | owner | plan-reviewer checks the backlog against SPEC |
 | `/ticket T-0NN` | owner | plan → OK → implement → tests → in_review |
+| `/ticket T-0NN… approved\|done\|changes_requested\|draft`, `/ticket core approved` | owner | status change by a hook; never reaches Claude (`done` needs a PASS review) |
 | `/review T-0NN` | owner | independent ticket-reviewer verdict, report in docs/reviews |
 | `/check` | owner | security-reviewer over all uncommitted changes |
 | `/handoff T-0NN` | owner | summary + commit commands for the owner + draft AI log line |

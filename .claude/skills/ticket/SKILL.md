@@ -1,10 +1,17 @@
 ---
 name: ticket
-description: Plan and implement one approved ticket from docs/tickets, keep its Log current, then hand it to independent review. Usage /ticket T-004
-argument-hint: "T-0NN"
+description: Plan and implement one approved ticket from docs/tickets, keep its Log current, then hand it to independent review. Usage /ticket T-004. Owner status commands (/ticket T-004 done, /ticket core approved) are handled by a hook and never reach Claude.
+argument-hint: "T-0NN  |  T-0NN… approved|done|changes_requested|draft  |  core approved"
 disable-model-invocation: true
 ---
-Ticket: $0
+Arguments: $ARGUMENTS
+
+**Status commands are the owner's, not yours.** If the arguments end with `approved`, `done`, `changes_requested`
+or `draft`, the `ticket-command` hook should already have handled them before you saw this. If you are reading
+this with such arguments, the hook did not run: change nothing, and tell the owner to update the `status:` line in
+the ticket file by hand (or check `/hooks`).
+
+Otherwise, implement ticket $0:
 
 1. Open `docs/tickets/$0*.md`, including its `## Log`.
    - If its status is not `approved` or `changes_requested`, stop and tell me.

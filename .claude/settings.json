@@ -79,6 +79,14 @@
         ]
       }
     ],
+    "UserPromptExpansion": [
+      {
+        "matcher": "ticket",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/ticket-command.mjs" }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "hooks": [

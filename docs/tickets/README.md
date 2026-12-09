@@ -11,6 +11,17 @@ draft ──owner──▶ approved ──/ticket──▶ in_progress ──Cla
                                                                └──owner──▶ done ──owner commits
 ```
 
+## Owner status commands
+Type these in Claude Code; a hook makes the change and logs it, and the command never reaches Claude:
+```
+/ticket core approved             approve every core ticket still in draft
+/ticket T-010 approved            approve one (or several: /ticket T-010 T-007 approved)
+/ticket T-001 done                only if the latest review says VERDICT: PASS
+/ticket T-001 changes_requested   send it back after a FAIL review
+/ticket T-001 draft               reopen an approved ticket to change its scope
+```
+Editing the `status:` line by hand also works; the next prompt logs it as "(detected)".
+
 ## Log
 Every ticket ends with an append-only `## Log` section: the full history from draft to commit.
 | Who | What they log |
