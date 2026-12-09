@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using RegulatedWorkflow.Core.Actions;
+using RegulatedWorkflow.Core.Domain;
 using RegulatedWorkflow.Core.Evidence;
 using RegulatedWorkflow.Core.Risk;
 using RegulatedWorkflow.Core.Stores;
@@ -21,6 +23,16 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<RiskOutputParser>();
         services.AddSingleton<RiskRules>();
         services.AddSingleton<RiskEvaluator>();
+        services.AddSingleton(sp => new ActionRegistry(
+        [
+            new ActionDefinition(
+                "markVendorApproved",
+                RiskLevel.Medium,
+                new HashSet<Role> { Role.Analyst, Role.Approver },
+                new MarkVendorApprovedHandler(sp.GetRequiredService<IVendorStore>())),
+        ]));
+        services.AddSingleton<ApprovalGate>();
+        services.AddSingleton<ActionExecutor>();
         return services;
     }
 }

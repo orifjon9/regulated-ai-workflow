@@ -56,3 +56,4 @@ evidence, and the final risk can only be escalated. This ticket IS the trust bou
 - 2026-12-08 23:53 · claude · status in_progress → in_review; activity since in_progress: 14 edits across 10 files, 5 shell commands, 0 blocked attempts
 - 2026-12-08 23:56 · ticket-reviewer · review 1: VERDICT PASS (docs/reviews/T-004-review-1.md)
 - 2026-12-09 00:02 · owner · status in_review → done (detected)
+- 2026-12-09 00:04 · owner · committed 5b321fc "feat(core): add risk evaluation with strict model-output trust boundary"
