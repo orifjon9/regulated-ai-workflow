@@ -1,0 +1,17 @@
+using Microsoft.Extensions.DependencyInjection;
+using RegulatedWorkflow.Core.Stores;
+
+namespace RegulatedWorkflow.Core;
+
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddRegulatedWorkflowCore(this IServiceCollection services)
+    {
+        // Singletons on purpose: scoped/transient would silently reset vendor status (and later audit
+        // and idempotency state) on every request (invariant 10).
+        services.AddSingleton<IDirectoryStore>(_ => new InMemoryDirectoryStore(SeedData.Users));
+        services.AddSingleton<IVendorStore>(_ => new InMemoryVendorStore(SeedData.Vendors));
+        services.AddSingleton<IEvidenceStore>(_ => new InMemoryEvidenceStore(SeedData.Documents));
+        return services;
+    }
+}
