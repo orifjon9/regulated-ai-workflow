@@ -60,3 +60,4 @@ at or above its threshold, only with a verified approver from the same tenant.
 - 2026-12-09 00:23 · ticket-reviewer · review 4: VERDICT PASS (docs/reviews/T-005-review-4.md)
 - 2026-12-09 00:25 · ticket-reviewer · review 5: VERDICT PASS (docs/reviews/T-005-review-5.md)
 - 2026-12-09 00:25 · owner · status in_review → done (detected)
+- 2026-12-09 00:39 · owner · committed 912b665 "feat(core): add action registry, approval gate and mock executor"
