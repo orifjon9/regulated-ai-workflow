@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using RegulatedWorkflow.Core.Audit;
 using RegulatedWorkflow.Core.Actions;
 using RegulatedWorkflow.Core.Domain;
 using RegulatedWorkflow.Core.Evidence;
@@ -31,6 +33,9 @@ public static class ServiceCollectionExtensions
                 new HashSet<Role> { Role.Analyst, Role.Approver },
                 new MarkVendorApprovedHandler(sp.GetRequiredService<IVendorStore>())),
         ]));
+        // Tests and adapters may register their own TimeProvider first (e.g. FakeTimeProvider).
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<IAuditLog, InMemoryAuditLog>();
         services.AddSingleton<ApprovalGate>();
         services.AddSingleton<ActionExecutor>();
         return services;
