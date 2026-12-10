@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/RegulatedWorkflow.Api/RegulatedWorkflow.Api.csproj" />
+    <ProjectReference Include="../../src/RegulatedWorkflow.Cli/RegulatedWorkflow.Cli.csproj" />
     <ProjectReference Include="../../src/RegulatedWorkflow.Core/RegulatedWorkflow.Core.csproj" />
   </ItemGroup>
 

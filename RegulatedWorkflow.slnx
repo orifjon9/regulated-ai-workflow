@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/RegulatedWorkflow.Api/RegulatedWorkflow.Api.csproj" />
+    <Project Path="src/RegulatedWorkflow.Cli/RegulatedWorkflow.Cli.csproj" />
     <Project Path="src/RegulatedWorkflow.Core/RegulatedWorkflow.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">

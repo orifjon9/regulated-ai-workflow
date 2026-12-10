@@ -12,8 +12,10 @@ and audit everything. The model only advises. Deterministic code in `Core` decid
 dotnet build
 dotnet test
 dotnet run --project src/RegulatedWorkflow.Api     # then send the requests in requests.http
+dotnet run --project src/RegulatedWorkflow.Cli -- demo   # scenarios 1-12 in one process, expected vs actual
 ```
-- The CLI demo (`dotnet run --project src/RegulatedWorkflow.Cli -- demo`) is stretch (T-010) and **not built**.
+- The CLI (`--help` for usage) also has `run --tenant … --user … --role … --vendor …`. `--role` is a demo
+  convenience, not an auth model. Scenarios 13–15 (headers, body binding) are API checks and not in `demo`.
 - State is in memory. Restart the API to reset vendor status and the audit log.
 
 ## Example (scenario 1)
@@ -72,8 +74,9 @@ The injected snippet (`corr-a-vx-001`) is flagged, not cited, and the vendor sta
 ## Scope and time
 - **Core (built):** evidence search, risk evaluation, approval gate and RBAC, audit log, orchestrator, API, tests.
 - **Stretch (not built):** idempotency (T-007; `Idempotency-Key` is accepted and
-  length-checked, but not used for deduplication), CLI (T-010), CI (T-013), audit hash chain and
+  length-checked, but not used for deduplication), CI (T-013), audit hash chain and
   `GET /api/audit` (T-015).
+- **Stretch (built after the core):** CLI adapter, `src/RegulatedWorkflow.Cli` (T-010), in-process, same Core.
 - Developers: [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) (where to start, invariant to test map).
 - Demo: [docs/DEMO.md](docs/DEMO.md) (all 15 scenarios with captured responses).
 - Notes: [PRODUCTION_NOTES.md](PRODUCTION_NOTES.md), [docs/PRODUCTION_DESIGN.md](docs/PRODUCTION_DESIGN.md) (proposal), [AI_USAGE.md](AI_USAGE.md).

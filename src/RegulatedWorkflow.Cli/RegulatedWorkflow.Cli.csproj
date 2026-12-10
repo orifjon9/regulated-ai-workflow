@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Supplies DI, logging and JSON without a NuGet package (the package allow-list excludes the implementations). -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../RegulatedWorkflow.Core/RegulatedWorkflow.Core.csproj" />
+  </ItemGroup>
+
+</Project>

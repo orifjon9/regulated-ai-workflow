@@ -54,3 +54,4 @@ A new developer can find where to start, run and test the project, and see what 
 - 2026-12-09 23:07 · claude · status in_progress → in_review; activity since in_progress: 7 edits across 4 files, 6 shell commands, 0 blocked attempts
 - 2026-12-09 23:09 · ticket-reviewer · review 1: VERDICT PASS (docs/reviews/T-016-review-1.md)
 - 2026-12-09 23:09 · owner · status in_review → done (detected)
+- 2026-12-09 23:13 · owner · committed f436c65 "docs: add developer guide and demo walkthrough with captured responses"
