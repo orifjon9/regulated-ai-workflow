@@ -48,3 +48,4 @@ A thin HTTP adapter over Core: identity from headers, validated input, documente
 - 2026-12-09 18:03 · claude · status in_progress → in_review; activity since in_progress: 13 edits across 6 files, 4 shell commands, 0 blocked attempts
 - 2026-12-09 18:28 · ticket-reviewer · review 1: VERDICT PASS (docs/reviews/T-009-review-1.md)
 - 2026-12-09 18:30 · owner · status in_review → done (detected)
+- 2026-12-09 18:41 · owner · committed 3034001 "feat(api): add minimal API adapter and requests.http"

@@ -33,6 +33,22 @@ public class AuditLogTests
     private static InMemoryAuditLog NewLog(TimeProvider? time = null) => new(time ?? new FakeTimeProvider(Start));
 
     [Fact]
+    public async Task ParallelWrites_SequenceIsUniqueAndGapFreePerTenant()
+    {
+        var log = NewLog();
+
+        await Task.WhenAll(Enumerable.Range(0, 200).Select(i =>
+            Task.Run(() => log.WriteAuditEvent(AuditTestHost.Event(i % 2 == 0 ? "tenant-a" : "tenant-b", $"run-{i}"), default))));
+
+        foreach (var tenant in new[] { "tenant-a", "tenant-b" })
+        {
+            var events = await log.Query(tenant, default);
+            Assert.Equal(100, events.Count);
+            Assert.Equal(Enumerable.Range(1, 100).Select(i => (long)i), events.Select(e => e.Sequence).Order());
+        }
+    }
+
+    [Fact]
     public async Task Query_IsTenantScoped()
     {
         var log = NewLog();

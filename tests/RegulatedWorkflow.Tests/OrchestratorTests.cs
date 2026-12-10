@@ -139,6 +139,40 @@ public class OrchestratorTests
     }
 
     [Fact]
+    public async Task ActionFailedAuditWriteFails_ReturnsFailedWithoutThrowing()
+    {
+        // Writes: 1 workflow.evaluated, 2 action.attempted, 3 action.failed (the one that fails).
+        var host = OrchestratorHost.Create(
+            innerHandler: new ThrowingHandler("boom"), wrapAudit: inner => new FailingAuditLog(inner, failOnWrite: 3));
+
+        var result = await host.Run(Request("alice", Role.Analyst, "bob"));
+
+        Assert.IsType<WorkflowResult.Failed>(result);
+        Assert.Equal(1, host.Handler.Calls);
+        Assert.Equal([AuditEventType.WorkflowEvaluated, AuditEventType.ActionAttempted],
+            (await host.Events("tenant-a")).Select(e => e.Type));
+        Assert.Equal(VendorStatus.PendingReview, host.Status("tenant-a", "vendor-x"));
+    }
+
+    [Fact]
+    public async Task ParallelApprovedRuns_StateAndAuditStayConsistent()
+    {
+        const int runs = 20;
+        var host = OrchestratorHost.Create();
+
+        var results = await Task.WhenAll(Enumerable.Range(0, runs)
+            .Select(_ => Task.Run(() => host.Run(Request("alice", Role.Analyst, "bob")))));
+
+        Assert.All(results, r =>
+            Assert.Equal(ActionStatus.Executed, Assert.IsType<WorkflowResult.Completed>(r).Response.ActionStatus));
+        Assert.Equal(VendorStatus.Approved, host.Status("tenant-a", "vendor-x"));
+        var events = await host.Events("tenant-a");
+        Assert.Equal(runs, events.Count(e => e.Type == AuditEventType.ActionAttempted));
+        Assert.Equal(runs, events.Count(e => e.Type == AuditEventType.ActionExecuted));
+        Assert.Equal(Enumerable.Range(1, events.Count).Select(i => (long)i), events.Select(e => e.Sequence).Order());
+    }
+
+    [Fact]
     public async Task CrossTenantVendor_SameAsUnknown_AndAudited()
     {
         var cross = await _host.Run(Request("alice", Role.Analyst, vendorId: "vendor-q"));

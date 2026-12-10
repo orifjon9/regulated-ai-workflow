@@ -86,6 +86,76 @@ public class ApiTests
         Assert.Equal(VendorStatus.PendingReview, host.Get<IVendorStore>().Find("tenant-a", "vendor-x")!.Status);
     }
 
+    [Theory]
+    [InlineData("tenant a")]                  // space
+    [InlineData("tenant/a")]
+    [InlineData("tenant-aé")]            // non-ASCII
+    public async Task BadlyShapedIds_401AndNothingAudited(string badId)
+    {
+        using var host = new ApiHost();
+
+        // Header values must stay valid for the HTTP client, so the odd characters go in as ASCII-safe variants.
+        var tenant = Run(host, Body(), tenant: Uri.EscapeDataString(badId));
+        var user = Run(host, Body(), user: Uri.EscapeDataString(badId));
+
+        AssertProblem(await tenant, HttpStatusCode.Unauthorized);
+        AssertProblem(await user, HttpStatusCode.Unauthorized);
+        Assert.Empty(await host.Events("tenant-a"));
+    }
+
+    [Fact]
+    public async Task OversizedIds_401AndNothingAudited()
+    {
+        using var host = new ApiHost();
+        var tooLong = new string('t', 65);
+
+        AssertProblem(await Run(host, Body(), tenant: tooLong), HttpStatusCode.Unauthorized);
+        AssertProblem(await Run(host, Body(), user: tooLong), HttpStatusCode.Unauthorized);
+        Assert.Empty(await host.Events(tooLong));
+        Assert.Empty(await host.Events("tenant-a"));
+    }
+
+    [Fact]
+    public async Task IdAtMaxLength_IsAccepted()
+    {
+        using var host = new ApiHost();
+
+        // 64 characters passes the shape check; the tenant is unknown, so the vendor lookup answers 404, not 401.
+        AssertProblem(await Run(host, Body(), tenant: new string('t', 64)), HttpStatusCode.NotFound);
+    }
+
+    [Theory]
+    [InlineData("{ not json")]
+    [InlineData("")]
+    [InlineData("""{"question":"","vendorId":"vendor-x"}""")]
+    public async Task NoIdentityAndInvalidBody_401NotValidationError(string json)
+    {
+        using var host = new ApiHost();
+
+        var response = await Run(host, json, tenant: null, user: null, role: null);
+
+        AssertProblem(response, HttpStatusCode.Unauthorized);
+        Assert.DoesNotContain("question", await response.Content.ReadAsStringAsync());
+    }
+
+    [Theory]
+    [InlineData("/API/workflows/run")]
+    [InlineData("/api/workflows/run/")]
+    [InlineData("/Api/Workflows/Run")]
+    public async Task NoIdentityAndInvalidBody_OnCaseVariantOrTrailingSlashPath_401(string path)
+    {
+        using var host = new ApiHost();
+        var message = new HttpRequestMessage(HttpMethod.Post, path)
+        {
+            Content = new StringContent("""{"question":"","vendorId":"vendor-x"}""", Encoding.UTF8, "application/json"),
+        };
+
+        var response = await host.Client.SendAsync(message);
+
+        AssertProblem(response, HttpStatusCode.Unauthorized);
+        Assert.Empty(await host.Events("tenant-a"));
+    }
+
     [Fact]
     public async Task Scenario1_ShapeMatchesSpec()
     {

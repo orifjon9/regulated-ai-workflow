@@ -32,6 +32,7 @@ var app = builder.Build();
 // Generic ProblemDetails for anything unhandled: no exception message, no stack trace.
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.RequireIdentity();
 
 app.MapWorkflowEndpoints();
 

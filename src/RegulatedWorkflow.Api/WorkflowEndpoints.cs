@@ -1,11 +1,12 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using RegulatedWorkflow.Core.Domain;
 using RegulatedWorkflow.Core.Workflow;
 
 namespace RegulatedWorkflow.Api;
 
 // Thin adapter: headers in, WorkflowRequest to Core, WorkflowResult out. No business rules live here.
-public static class WorkflowEndpoints
+public static partial class WorkflowEndpoints
 {
     public static void MapWorkflowEndpoints(this IEndpointRouteBuilder app)
     {
@@ -17,7 +18,7 @@ public static class WorkflowEndpoints
             WorkflowOrchestrator orchestrator,
             CancellationToken cancellationToken) =>
         {
-            // In production these come from validated JWT claims. Never from the body.
+            // Already verified by RequireIdentity before the body was bound; this is only a safety net.
             if (!TryReadIdentity(http, out var tenantId, out var userId, out var role))
                 return Problem(StatusCodes.Status401Unauthorized, "Authentication required.");
 
@@ -40,6 +41,30 @@ public static class WorkflowEndpoints
         });
     }
 
+    // Runs before body binding, so a caller with no valid identity gets 401 whatever the body looks like.
+    // Without it, a bad body would answer 400 first and reveal validation details to an unauthenticated caller.
+    public static IApplicationBuilder RequireIdentity(this IApplicationBuilder app) =>
+        app.Use(async (context, next) =>
+        {
+            // Routing ignores case and accepts one trailing slash, so this match must too.
+            if (context.Request.Path.StartsWithSegments(RunPath, StringComparison.OrdinalIgnoreCase, out var rest)
+                && (rest.Value is null or "" or "/")
+                && HttpMethods.IsPost(context.Request.Method)
+                && !TryReadIdentity(context.Request, out _, out _, out _))
+            {
+                await Problem(StatusCodes.Status401Unauthorized, "Authentication required.").ExecuteAsync(context);
+                return;
+            }
+            await next(context);
+        });
+
+    private const string RunPath = "/api/workflows/run";
+
+    // IDs become audit keys, so their shape and length are bounded here: an arbitrary header value would
+    // otherwise create an unbounded number of per-tenant audit lists.
+    [GeneratedRegex(@"^[A-Za-z0-9._-]{1,64}\z")]
+    private static partial Regex IdShape();
+
     // Fixed titles only: no run id, no echo of caller input and no exception text, so two different
     // not-found causes produce byte-identical bodies (invariant 11).
     private static IResult Problem(int status, string title) =>
@@ -51,8 +76,8 @@ public static class WorkflowEndpoints
         userId = http.Headers["X-User-Id"].ToString();
         role = default;
 
-        return !string.IsNullOrWhiteSpace(tenantId)
-            && !string.IsNullOrWhiteSpace(userId)
+        return IdShape().IsMatch(tenantId)
+            && IdShape().IsMatch(userId)
             && TryParseRole(http.Headers["X-User-Role"].ToString(), out role);
     }
 
