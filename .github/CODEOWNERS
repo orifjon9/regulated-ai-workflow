@@ -1,0 +1,8 @@
+# The last matching rule wins, so the default comes first.
+* @orifjon9
+
+# Listed explicitly so the intent is visible: these define how the project is built, checked and reviewed.
+/.github/ @orifjon9
+/.claude/ @orifjon9
+/CLAUDE.md @orifjon9
+/docs/SPEC.md @orifjon9

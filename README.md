@@ -85,5 +85,6 @@ The injected snippet (`corr-a-vx-001`) is flagged, not cited, and the vendor sta
   Reading the audit is not itself audited.
 - Developers: [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) (where to start, invariant to test map).
 - Demo: [docs/DEMO.md](docs/DEMO.md) (scenarios 1–15 with captured responses; 16–17 are in `requests.http`).
+- Repository protection (owner checklist): [docs/REPO_PROTECTION.md](docs/REPO_PROTECTION.md). Security reports: [SECURITY.md](SECURITY.md).
 - Notes: [PRODUCTION_NOTES.md](PRODUCTION_NOTES.md), [docs/PRODUCTION_DESIGN.md](docs/PRODUCTION_DESIGN.md) (proposal), [AI_USAGE.md](AI_USAGE.md).
 - Time spent: about 2 hours.
