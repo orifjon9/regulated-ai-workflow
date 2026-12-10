@@ -1,5 +1,7 @@
 # Regulated AI Action Workflow Engine
 
+[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml) <!-- replace OWNER/REPO with the GitHub repository path -->
+
 A small .NET 10 slice of a regulated workflow: retrieve tenant-scoped fake evidence, evaluate risk with a
 mocked model, return a cited recommendation, block risky actions until a verified human approval exists,
 and audit everything. The model only advises. Deterministic code in `Core` decides.
@@ -75,8 +77,9 @@ The injected snippet (`corr-a-vx-001`) is flagged, not cited, and the vendor sta
 ## Scope and time
 - **Core (built):** evidence search, risk evaluation, approval gate and RBAC, audit log, orchestrator, API, tests.
 - **Stretch (not built):** idempotency (T-007; `Idempotency-Key` is accepted and
-  length-checked, but not used for deduplication), CI (T-013).
+  length-checked, but not used for deduplication).
 - **Stretch (built after the core):** CLI adapter, `src/RegulatedWorkflow.Cli` (T-010), in-process, same Core.
+  GitHub Actions workflow that builds and tests on push and pull request (T-013; read-only token, first green run not yet confirmed).
   Per-tenant audit hash chain and auditor-only `GET /api/audit` (T-015). The chain detects edits, removals and
   reordering, but not removal of the newest events (production would anchor the head hash outside the store).
   Reading the audit is not itself audited.

@@ -43,3 +43,4 @@ Stretch 3. Tamper-evident audit (per-tenant hash chain) and an auditor-only endp
 - 2026-12-09 23:38 · claude · status in_progress → in_review; activity since in_progress: 32 edits across 15 files, 8 shell commands, 1 blocked attempts
 - 2026-12-09 23:39 · ticket-reviewer · review 1: VERDICT PASS (docs/reviews/T-015-review-1.md)
 - 2026-12-09 23:43 · owner · status in_review → done (detected)
+- 2026-12-09 23:45 · owner · committed 6d7154d "feat(audit): add per-tenant hash chain and auditor-only audit endpoint"

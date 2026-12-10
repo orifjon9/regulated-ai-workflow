@@ -17,7 +17,8 @@ dotnet run --project src/RegulatedWorkflow.Api     # prints the address it liste
 - State lives in memory. Restart the API to reset vendor status and the audit log.
 - CLI (T-010, stretch, built): `dotnet run --project src/RegulatedWorkflow.Cli -- demo` runs scenarios 1–12 in one process.
 - Audit hash chain and auditor-only `GET /api/audit` (T-015, stretch, built): scenarios 16–17 in `requests.http`.
-- Not built (stretch): idempotency (T-007), CI (T-013).
+- CI (T-013, stretch): `.github/workflows/ci.yml` runs restore, build and test on push and pull request.
+- Not built (stretch): idempotency (T-007).
 
 ## 2. Where to start reading
 Follow one request from the outside in:
