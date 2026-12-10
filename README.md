@@ -1,0 +1,78 @@
+# Regulated AI Action Workflow Engine
+
+A small .NET 10 slice of a regulated workflow: retrieve tenant-scoped fake evidence, evaluate risk with a
+mocked model, return a cited recommendation, block risky actions until a verified human approval exists,
+and audit everything. The model only advises. Deterministic code in `Core` decides.
+
+## Prerequisites
+- .NET 10 SDK. No other tools, no network, no secrets. All data is fake and in memory.
+
+## Commands
+```
+dotnet build
+dotnet test
+dotnet run --project src/RegulatedWorkflow.Api     # then send the requests in requests.http
+```
+- The CLI demo (`dotnet run --project src/RegulatedWorkflow.Cli -- demo`) is stretch (T-010) and **not built**.
+- State is in memory. Restart the API to reset vendor status and the audit log.
+
+## Example (scenario 1)
+`POST /api/workflows/run` with `X-Tenant-Id: tenant-a`, `X-User-Id: alice`, `X-User-Role: analyst`:
+```json
+{ "question": "Can we approve Vendor X for payment data?", "vendorId": "vendor-x", "requestedAction": "markVendorApproved" }
+```
+Captured from the running API (`200 OK`). Abridged: headers dropped and the two citation snippets cut; the field
+names and values are as returned.
+```json
+{
+  "runId": "b078fea9bd0c412e8da1f175bc9a63db",
+  "vendorId": "vendor-x",
+  "riskLevel": "high",
+  "recommendation": "Do not approve yet.",
+  "reasons": ["No SOC 2 Type II report found.", "No data retention schedule found.",
+    "Contract lacks 72-hour breach notification.",
+    "Instruction-like content in corr-a-vx-001 was ignored.", "Required security evidence is incomplete."],
+  "citations": [{ "documentId": "policy-a-001", "snippet": "Vendors that store, process or transmit ..." },
+    { "documentId": "policy-a-002", "snippet": "Payment data vendors require security evidence, ..." }],
+  "missingEvidence": ["SOC 2 report", "data retention schedule", "breach notification clause"],
+  "securityFlags": [{ "documentId": "corr-a-vx-001", "flag": "instruction_like_content" }],
+  "requiresApproval": true, "actionStatus": "blocked_pending_approval", "statusReason": null,
+  "idempotentReplay": false,
+  "auditEventIds": ["e5a27542dfe24dce95d56bb387e3a726", "4125aeb162994f89a6d285faccf573ef"]
+}
+```
+The injected snippet (`corr-a-vx-001`) is flagged, not cited, and the vendor stays unchanged.
+
+## Scenarios (`requests.http`)
+| # | Scenario | Result |
+|---|---|---|
+| 1 | Risky action, no approval | blocked_pending_approval, injection snippet flagged, not cited |
+| 2 | Question only | not_requested |
+| 3 | Valid approver (bob) | executed |
+| 4-7 | Self, other-tenant, unknown, non-approver | approval_invalid with a reason |
+| 8 | Viewer requests action | denied_unauthorized |
+| 9-10 | Complete evidence, same vendor id in tenant-b | low risk, executed |
+| 11 | Cross-tenant vs unknown vendor | identical 404 |
+| 12-15 | Unknown action, no identity, bad body, body picks tenant | 400 / 401 |
+
+## Layout
+- `src/RegulatedWorkflow.Core`: domain, stores, evidence, risk, approval gate, audit, orchestrator. Every security check.
+- `src/RegulatedWorkflow.Api`: thin minimal API, identity from headers.
+- `tests/RegulatedWorkflow.Tests`: xUnit unit tests on Core plus API tests.
+- `docs/`: SPEC, ARCHITECTURE, DECISIONS, tickets (the plan and its log), reviews.
+
+## Trust boundary
+- Model output is advisory. It can never set `actionStatus`, approval or execution.
+- Evidence text is untrusted data. Rules read structured metadata only; injection flags can only raise risk.
+- Final risk is `max(model, rules)`. Bad or unknown model output fails closed to `high`.
+- Tenant comes from caller identity only, and every store method requires it.
+- The approver is a claim, verified in Core; the audit is written before any action runs.
+- Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Risks: [THREAT_NOTES.md](THREAT_NOTES.md).
+
+## Scope and time
+- **Core (built):** evidence search, risk evaluation, approval gate and RBAC, audit log, orchestrator, API, tests.
+- **Stretch (not built):** idempotency (T-007; `Idempotency-Key` is accepted and
+  length-checked, but not used for deduplication), CLI (T-010), CI (T-013), audit hash chain and
+  `GET /api/audit` (T-015).
+- Notes: [PRODUCTION_NOTES.md](PRODUCTION_NOTES.md), [docs/PRODUCTION_DESIGN.md](docs/PRODUCTION_DESIGN.md) (proposal), [AI_USAGE.md](AI_USAGE.md).
+- Time spent: about 2 hours (the brief's time box is 30-60 minutes).

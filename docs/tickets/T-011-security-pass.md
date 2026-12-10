@@ -52,3 +52,4 @@ Every required test from the brief exists and passes, and an independent securit
 - 2026-12-09 21:13 · claude · ready for review: AC1 ✓ table in the log (earlier entry plus the line above) · AC2 ✓ security-review-2.md has no HIGH · AC3 ✓ dotnet test 197 passed (was 194) · open: GET /api/audit vs api.md for the owner; LOW findings go to T-012 notes
 - 2026-12-09 21:15 · ticket-reviewer · review 4: VERDICT PASS (docs/reviews/T-011-review-4.md)
 - 2026-12-09 21:18 · owner · status in_review → done (detected)
+- 2026-12-09 21:23 · owner · committed 7f25e7a "test(security): add identity-first check, ID shape limits and gap tests"
