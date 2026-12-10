@@ -1,6 +1,6 @@
 # Regulated AI Action Workflow Engine
 
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml) <!-- replace OWNER/REPO with the GitHub repository path -->
+[![CI](https://github.com/orifjon9/regulated-ai-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/orifjon9/regulated-ai-workflow/actions/workflows/ci.yml) 
 
 A small .NET 10 slice of a regulated workflow: retrieve tenant-scoped fake evidence, evaluate risk with a
 mocked model, return a cited recommendation, block risky actions until a verified human approval exists,
