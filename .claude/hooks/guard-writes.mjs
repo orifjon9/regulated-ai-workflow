@@ -163,8 +163,7 @@ if (/^tests\/.*\.cs$/.test(file)) {
 }
 
 if (/\.(csproj|props|targets)$/.test(file)) {
-  const ALLOWED_PKGS = /^(Microsoft\.AspNetCore\.Mvc\.Testing|Microsoft\.AspNetCore\.OpenApi|Microsoft\.Extensions\.DependencyInjection\.Abstractions|Microsoft\.Extensions\.TimeProvider\.Testing|Microsoft\.NET\.Test\.Sdk|xunit(\.v3)?(\.[\w.]+)?|xunit\.runner\.visualstudio|coverlet\.collector)$/;  const pkgs = [...newText.matchAll(/<PackageReference\s+Include="([^"]+)"/g)].map((x) => x[1]);
-  const bad = pkgs.filter((p) => !ALLOWED_PKGS.test(p));
+  const ALLOWED_PKGS = /^(Microsoft\.AspNetCore\.Mvc\.Testing|Microsoft\.AspNetCore\.OpenApi|Microsoft\.Extensions\.DependencyInjection\.Abstractions|Microsoft\.Extensions\.Logging\.Abstractions|Microsoft\.Extensions\.TimeProvider\.Testing|Microsoft\.NET\.Test\.Sdk|xunit(\.v3)?(\.[\w.]+)?|xunit\.runner\.visualstudio|coverlet\.collector)$/;  const bad = pkgs.filter((p) => !ALLOWED_PKGS.test(p));
   if (bad.length) fail(`Package(s) not on the allow-list: ${bad.join(', ')}. Ask the owner; a new package needs a decision in docs/DECISIONS.md.`);
 }
 

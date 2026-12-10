@@ -14,7 +14,7 @@ public enum DocumentSource { Internal, VendorSupplied }
 public enum ActionStatus { NotRequested, BlockedPendingApproval, ApprovalInvalid, DeniedUnauthorized, Executed, Failed }
 
 // Serializes as the SPEC §4 status reason codes (role_not_permitted, self_approval, ...).
-public enum StatusReason { RoleNotPermitted, SelfApproval, ApproverNotFound, ApproverLacksRole }
+public enum StatusReason { RoleNotPermitted, SelfApproval, ApproverNotFound, ApproverLacksRole, HandlerError }
 
 public enum AuditEventType
 {

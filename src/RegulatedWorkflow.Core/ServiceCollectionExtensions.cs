@@ -6,6 +6,7 @@ using RegulatedWorkflow.Core.Domain;
 using RegulatedWorkflow.Core.Evidence;
 using RegulatedWorkflow.Core.Risk;
 using RegulatedWorkflow.Core.Stores;
+using RegulatedWorkflow.Core.Workflow;
 
 namespace RegulatedWorkflow.Core;
 
@@ -38,6 +39,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAuditLog, InMemoryAuditLog>();
         services.AddSingleton<ApprovalGate>();
         services.AddSingleton<ActionExecutor>();
+        services.AddSingleton<WorkflowResponseValidator>();
+        services.AddSingleton<WorkflowOrchestrator>();
         return services;
     }
 }

@@ -46,3 +46,4 @@ estimate: 5m
 - 2026-12-09 00:46 · claude · status in_progress → in_review; activity since in_progress: 10 edits across 7 files, 3 shell commands, 0 blocked attempts
 - 2026-12-09 00:54 · ticket-reviewer · review 1: VERDICT PASS (docs/reviews/T-006-review-1.md)
 - 2026-12-09 08:23 · owner · status in_review → done (detected)
+- 2026-12-09 08:33 · owner · committed c553dd7 "feat(core): add append-only per-tenant audit log""
