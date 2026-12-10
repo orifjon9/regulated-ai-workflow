@@ -56,3 +56,4 @@ repository is public. Repo files carry what a file can carry; the rest is an own
 - - owner · settings applied; push to main refused; unapproved PR merge refused
 - 2026-12-10 00:06 · ticket-reviewer · review 2: VERDICT PASS (docs/reviews/T-018-review-2.md)
 - 2026-12-10 00:06 · owner · status in_review → done (detected)
+- 2026-12-10 00:09 · owner · committed a6568c2 "docs(repo): add code owners, security policy and protection checklist"
