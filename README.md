@@ -74,5 +74,7 @@ The injected snippet (`corr-a-vx-001`) is flagged, not cited, and the vendor sta
 - **Stretch (not built):** idempotency (T-007; `Idempotency-Key` is accepted and
   length-checked, but not used for deduplication), CLI (T-010), CI (T-013), audit hash chain and
   `GET /api/audit` (T-015).
+- Developers: [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) (where to start, invariant to test map).
+- Demo: [docs/DEMO.md](docs/DEMO.md) (all 15 scenarios with captured responses).
 - Notes: [PRODUCTION_NOTES.md](PRODUCTION_NOTES.md), [docs/PRODUCTION_DESIGN.md](docs/PRODUCTION_DESIGN.md) (proposal), [AI_USAGE.md](AI_USAGE.md).
 - Time spent: about 2 hours.

@@ -68,3 +68,4 @@ The files Claude may edit no longer name or point to a hiring exercise, so the r
 - 2026-12-09 22:55 · claude · status in_progress → in_review; activity since in_progress: 1 edits across 1 files, 2 shell commands, 0 blocked attempts
 - 2026-12-09 22:56 · ticket-reviewer · review 3: VERDICT PASS (docs/reviews/T-017-review-3.md)
 - 2026-12-09 22:57 · owner · status in_review → done (detected)
+- 2026-12-09 22:58 · owner · committed 9e7c9b7 "docs: neutral wording for a public repository"
