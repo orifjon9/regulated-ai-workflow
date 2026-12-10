@@ -68,3 +68,4 @@ returns a validated `WorkflowResponse`.
 - 2026-12-09 17:30 · claude · status in_progress → in_review; activity since in_progress: 23 edits across 9 files, 4 shell commands, 0 blocked attempts
 - 2026-12-09 17:46 · ticket-reviewer · review 1: VERDICT PASS (docs/reviews/T-008-review-1.md)
 - 2026-12-09 17:47 · owner · status in_review → done (detected)
+- 2026-12-09 17:57 · owner · committed f51c3b4 "feat(core): add workflow orchestrator, response validator and safe logging"

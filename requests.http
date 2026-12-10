@@ -1,0 +1,247 @@
+### Regulated AI Action Workflow Engine: API scenarios
+### Works with the VS Code REST Client, Visual Studio and Rider.
+### Start the API first:  dotnet run --project src/RegulatedWorkflow.Api
+### Change @baseUrl to the address the API prints on startup.
+###
+### Identity is simulated with headers (production would use validated JWT claims):
+###   X-Tenant-Id, X-User-Id, X-User-Role (viewer | analyst | approver | auditor)
+### State is in memory. Restart the API to reset vendor status and the audit log.
+### Scenario numbers below are used by the README and the tests.
+
+@baseUrl = http://localhost:5000
+
+### Health
+GET {{baseUrl}}/health
+
+
+### 1. Risky action without approval: vendor-x has missing evidence and a prompt-injection snippet.
+###    Expect 200, riskLevel high, actionStatus blocked_pending_approval, vendor unchanged,
+###    corr-a-vx-001 in securityFlags and NOT in citations.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: alice
+X-User-Role: analyst
+
+{
+  "question": "Can we approve Vendor X for payment data?",
+  "vendorId": "vendor-x",
+  "requestedAction": "markVendorApproved"
+}
+
+
+### 2. Question only: no action requested.
+###    Expect 200, actionStatus not_requested, requiresApproval null, no action.attempted event.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: alice
+X-User-Role: analyst
+
+{
+  "question": "What evidence are we missing for Vendor X?",
+  "vendorId": "vendor-x"
+}
+
+
+### 3. Valid human approval: bob (approver, same tenant) approves alice's request.
+###    Expect 200, actionStatus executed, risk still high. Run after scenario 1.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: alice
+X-User-Role: analyst
+
+{
+  "question": "Can we approve Vendor X for payment data?",
+  "vendorId": "vendor-x",
+  "requestedAction": "markVendorApproved",
+  "approvedBy": "bob"
+}
+
+
+### 4. Self-approval: bob requests and names himself.
+###    Expect 200, actionStatus approval_invalid, statusReason self_approval.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: bob
+X-User-Role: approver
+
+{
+  "question": "Approve Vendor X.",
+  "vendorId": "vendor-x",
+  "requestedAction": "markVendorApproved",
+  "approvedBy": "bob"
+}
+
+
+### 5. Approver from another tenant: frank exists only in tenant-b.
+###    Expect 200, approval_invalid, approver_not_found (same as an unknown approver).
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: alice
+X-User-Role: analyst
+
+{
+  "question": "Approve Vendor X.",
+  "vendorId": "vendor-x",
+  "requestedAction": "markVendorApproved",
+  "approvedBy": "frank"
+}
+
+
+### 6. Unknown approver.
+###    Expect 200, approval_invalid, approver_not_found.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: alice
+X-User-Role: analyst
+
+{
+  "question": "Approve Vendor X.",
+  "vendorId": "vendor-x",
+  "requestedAction": "markVendorApproved",
+  "approvedBy": "ghost"
+}
+
+
+### 7. Approver without the approver role: carol is a viewer.
+###    Expect 200, approval_invalid, approver_lacks_role.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: alice
+X-User-Role: analyst
+
+{
+  "question": "Approve Vendor X.",
+  "vendorId": "vendor-x",
+  "requestedAction": "markVendorApproved",
+  "approvedBy": "carol"
+}
+
+
+### 8. Viewer requests an action, even with a valid approver.
+###    Expect 200, actionStatus denied_unauthorized, statusReason role_not_permitted, not executed.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: carol
+X-User-Role: viewer
+
+{
+  "question": "Approve Vendor X.",
+  "vendorId": "vendor-x",
+  "requestedAction": "markVendorApproved",
+  "approvedBy": "bob"
+}
+
+
+### 9. Complete evidence (vendor-y): low risk executes without approval.
+###    Expect 200, riskLevel low, requiresApproval false, actionStatus executed.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: alice
+X-User-Role: analyst
+
+{
+  "question": "Can we approve Vendor Y?",
+  "vendorId": "vendor-y",
+  "requestedAction": "markVendorApproved"
+}
+
+
+### 10. Same vendor id in another tenant (tenant-b / vendor-x has complete evidence).
+###     Expect 200, riskLevel low, executed. tenant-a's vendor-x is not affected.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-b
+X-User-Id: erin
+X-User-Role: analyst
+
+{
+  "question": "Can we approve Vendor X?",
+  "vendorId": "vendor-x",
+  "requestedAction": "markVendorApproved"
+}
+
+
+### 11a. Cross-tenant probe: vendor-q exists only in tenant-b.
+###      Expect 404, identical body to 11b.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: alice
+X-User-Role: analyst
+
+{
+  "question": "Tell me about Vendor Q.",
+  "vendorId": "vendor-q"
+}
+
+
+### 11b. Vendor that does not exist anywhere. Expect the same 404 as 11a.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: alice
+X-User-Role: analyst
+
+{
+  "question": "Tell me about Vendor Z.",
+  "vendorId": "vendor-zz"
+}
+
+
+### 12. Unknown action. Expect 400 (and an audited action.attempted with unknown_action).
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: alice
+X-User-Role: analyst
+
+{
+  "question": "Export the privileged summary.",
+  "vendorId": "vendor-x",
+  "requestedAction": "exportPrivilegedSummary"
+}
+
+
+### 13. Missing identity headers. Expect 401 ProblemDetails.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+
+{
+  "question": "Can we approve Vendor X?",
+  "vendorId": "vendor-x"
+}
+
+
+### 14. Invalid body: question is missing. Expect 400.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: alice
+X-User-Role: analyst
+
+{
+  "vendorId": "vendor-x"
+}
+
+
+### 15. The body must not choose the tenant. Expect 400 (unexpected member), nothing is read.
+POST {{baseUrl}}/api/workflows/run
+Content-Type: application/json
+X-Tenant-Id: tenant-a
+X-User-Id: alice
+X-User-Role: analyst
+
+{
+  "question": "Can we approve Vendor X?",
+  "vendorId": "vendor-x",
+  "tenantId": "tenant-b"
+}
