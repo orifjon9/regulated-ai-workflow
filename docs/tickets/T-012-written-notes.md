@@ -81,3 +81,4 @@ The four required written deliverables, short and factual, and honest about what
 - 2026-12-09 22:13 · claude · status in_progress → in_review; activity since in_progress: 5 edits across 3 files, 2 shell commands, 0 blocked attempts
 - 2026-12-09 22:14 · ticket-reviewer · review 7: VERDICT PASS (docs/reviews/T-012-review-7.md)
 - 2026-12-09 22:15 · owner · status in_review → done (detected)
+- 2026-12-09 22:29 · owner · committed 9389e4f "docs: add README, production and threat notes, AI usage and production design"
