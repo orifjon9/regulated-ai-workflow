@@ -37,6 +37,7 @@ public static class ServiceCollectionExtensions
         // Tests and adapters may register their own TimeProvider first (e.g. FakeTimeProvider).
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IAuditLog, InMemoryAuditLog>();
+        services.AddSingleton<AuditReader>();
         services.AddSingleton<ApprovalGate>();
         services.AddSingleton<ActionExecutor>();
         services.AddSingleton<WorkflowResponseValidator>();

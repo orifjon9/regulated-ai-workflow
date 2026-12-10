@@ -56,6 +56,7 @@ The injected snippet (`corr-a-vx-001`) is flagged, not cited, and the vendor sta
 | 9-10 | Complete evidence, same vendor id in tenant-b | low risk, executed |
 | 11 | Cross-tenant vs unknown vendor | identical 404 |
 | 12-15 | Unknown action, no identity, bad body, body picks tenant | 400 / 401 |
+| 16-17 | `GET /api/audit` as an analyst, then as the auditor | 403, then 200 with `chainValid` and tenant-a events only |
 
 ## Layout
 - `src/RegulatedWorkflow.Core`: domain, stores, evidence, risk, approval gate, audit, orchestrator. Every security check.
@@ -74,10 +75,12 @@ The injected snippet (`corr-a-vx-001`) is flagged, not cited, and the vendor sta
 ## Scope and time
 - **Core (built):** evidence search, risk evaluation, approval gate and RBAC, audit log, orchestrator, API, tests.
 - **Stretch (not built):** idempotency (T-007; `Idempotency-Key` is accepted and
-  length-checked, but not used for deduplication), CI (T-013), audit hash chain and
-  `GET /api/audit` (T-015).
+  length-checked, but not used for deduplication), CI (T-013).
 - **Stretch (built after the core):** CLI adapter, `src/RegulatedWorkflow.Cli` (T-010), in-process, same Core.
+  Per-tenant audit hash chain and auditor-only `GET /api/audit` (T-015). The chain detects edits, removals and
+  reordering, but not removal of the newest events (production would anchor the head hash outside the store).
+  Reading the audit is not itself audited.
 - Developers: [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) (where to start, invariant to test map).
-- Demo: [docs/DEMO.md](docs/DEMO.md) (all 15 scenarios with captured responses).
+- Demo: [docs/DEMO.md](docs/DEMO.md) (scenarios 1–15 with captured responses; 16–17 are in `requests.http`).
 - Notes: [PRODUCTION_NOTES.md](PRODUCTION_NOTES.md), [docs/PRODUCTION_DESIGN.md](docs/PRODUCTION_DESIGN.md) (proposal), [AI_USAGE.md](AI_USAGE.md).
 - Time spent: about 2 hours.

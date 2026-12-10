@@ -245,3 +245,18 @@ X-User-Role: analyst
   "vendorId": "vendor-x",
   "tenantId": "tenant-b"
 }
+
+
+### 16. Audit read by a non-auditor: alice is an analyst. Expect 403.
+GET {{baseUrl}}/api/audit
+X-Tenant-Id: tenant-a
+X-User-Id: alice
+X-User-Role: analyst
+
+
+### 17. Audit read by the auditor: dana. Run some scenarios first.
+###     Expect 200, chainValid true, and tenant-a events only (no tenant-b events).
+GET {{baseUrl}}/api/audit
+X-Tenant-Id: tenant-a
+X-User-Id: dana
+X-User-Role: auditor

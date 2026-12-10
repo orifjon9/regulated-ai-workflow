@@ -43,3 +43,4 @@ Stretch 1. A cross-platform demo that runs the whole story in one process, calli
 - 2026-12-09 23:23 · claude · status in_progress → in_review; activity since in_progress: 18 edits across 10 files, 16 shell commands, 2 blocked attempts
 - 2026-12-09 23:24 · ticket-reviewer · review 1: VERDICT PASS (docs/reviews/T-010-review-1.md)
 - 2026-12-09 23:25 · owner · status in_review → done (detected)
+- 2026-12-09 23:26 · owner · committed 9362a60 "feat(cli): add console adapter with demo and run commands"

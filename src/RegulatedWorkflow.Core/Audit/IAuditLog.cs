@@ -7,4 +7,7 @@ public interface IAuditLog
 
     // Only this tenant's events, in sequence order.
     Task<IReadOnlyList<AuditEvent>> Query(string tenantId, CancellationToken cancellationToken);
+
+    // Recomputes this tenant's hash chain. An empty log is valid.
+    Task<bool> VerifyChain(string tenantId, CancellationToken cancellationToken);
 }

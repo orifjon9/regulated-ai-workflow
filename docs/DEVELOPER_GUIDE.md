@@ -9,14 +9,15 @@ Prerequisite: the .NET 10 SDK. No database, network, model or secrets; all data 
 
 ```bash
 dotnet build
-dotnet test                                        # 212 tests, no warnings
+dotnet test                                        # 246 tests, no warnings
 dotnet run --project src/RegulatedWorkflow.Api     # prints the address it listens on
 ```
 - Send requests with the REST Client (VS Code), Visual Studio or Rider from [requests.http](../requests.http).
   Set `@baseUrl` at the top to the address the API printed.
 - State lives in memory. Restart the API to reset vendor status and the audit log.
 - CLI (T-010, stretch, built): `dotnet run --project src/RegulatedWorkflow.Cli -- demo` runs scenarios 1–12 in one process.
-- Not built (stretch): idempotency (T-007), CI (T-013), audit hash chain and `GET /api/audit` (T-015).
+- Audit hash chain and auditor-only `GET /api/audit` (T-015, stretch, built): scenarios 16–17 in `requests.http`.
+- Not built (stretch): idempotency (T-007), CI (T-013).
 
 ## 2. Where to start reading
 Follow one request from the outside in:

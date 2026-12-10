@@ -55,6 +55,9 @@ public sealed class FailingAuditLog(IAuditLog inner, int failOnWrite) : IAuditLo
 
     public Task<IReadOnlyList<AuditEvent>> Query(string tenantId, CancellationToken cancellationToken) =>
         inner.Query(tenantId, cancellationToken);
+
+    public Task<bool> VerifyChain(string tenantId, CancellationToken cancellationToken) =>
+        inner.VerifyChain(tenantId, cancellationToken);
 }
 
 // One place to build the whole pipeline so each test stays short.

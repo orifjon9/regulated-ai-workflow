@@ -15,6 +15,8 @@ public sealed class ThrowingAuditLog : IAuditLog
 
     public Task<IReadOnlyList<AuditEvent>> Query(string tenantId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<AuditEvent>>([]);
+
+    public Task<bool> VerifyChain(string tenantId, CancellationToken cancellationToken) => Task.FromResult(true);
 }
 
 internal static class AuditTestHost
@@ -147,7 +149,8 @@ public class AuditLogTests
     [Fact]
     public async Task NoUpdateOrDelete_ByConstruction()
     {
-        string[] expected = ["Query", "WriteAuditEvent"];
+        // VerifyChain only reads. Still nothing that updates or deletes an event.
+        string[] expected = ["Query", "VerifyChain", "WriteAuditEvent"];
         string[] Methods(Type t, BindingFlags extra) =>
             t.GetMethods(BindingFlags.Public | BindingFlags.Instance | extra).Select(m => m.Name).Order().ToArray();
 
@@ -198,7 +201,8 @@ public class AuditEventTests
     public void Shape_HasNoTextFields()
     {
         Assert.Equal(NewEventFields.Order(), Fields(typeof(NewAuditEvent)).Order());
-        string[] stamped = ["EventId", "Sequence", "Timestamp"];
+        // Assigned by the log, never by the caller. The two hashes are digests, not text.
+        string[] stamped = ["EventId", "Sequence", "Timestamp", "PreviousHash", "Hash"];
         Assert.Equal(stamped.Concat(NewEventFields).Order(), Fields(typeof(AuditEvent)).Order());
     }
 

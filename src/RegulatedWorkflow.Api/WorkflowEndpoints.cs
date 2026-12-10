@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using RegulatedWorkflow.Core.Audit;
 using RegulatedWorkflow.Core.Domain;
 using RegulatedWorkflow.Core.Workflow;
 
@@ -11,6 +12,19 @@ public static partial class WorkflowEndpoints
     public static void MapWorkflowEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+
+        // Identity comes from headers only; Core decides who may read (auditor) and which tenant (the caller's).
+        app.MapGet("/api/audit", async (HttpRequest http, AuditReader reader, CancellationToken cancellationToken) =>
+        {
+            if (!TryReadIdentity(http, out var tenantId, out _, out var role))
+                return Problem(StatusCodes.Status401Unauthorized, "Authentication required.");
+
+            return await reader.Read(tenantId, role, cancellationToken) switch
+            {
+                AuditReadResult.Trail t => Results.Ok(new { chainValid = t.ChainValid, events = t.Events }),
+                _ => Problem(StatusCodes.Status403Forbidden, "Forbidden."),
+            };
+        });
 
         app.MapPost("/api/workflows/run", async (
             RunWorkflowBody body,

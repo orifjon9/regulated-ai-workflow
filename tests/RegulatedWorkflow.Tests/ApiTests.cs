@@ -304,6 +304,48 @@ public class ApiTests
         Assert.Equal(HttpStatusCode.BadRequest, (await Run(host, Body(), idempotencyKey: new string('k', 129))).StatusCode);
     }
 
+    private static Task<HttpResponseMessage> GetAudit(ApiHost host, string? tenant, string? user, string? role)
+    {
+        var message = new HttpRequestMessage(HttpMethod.Get, "/api/audit");
+        if (tenant is not null) message.Headers.Add("X-Tenant-Id", tenant);
+        if (user is not null) message.Headers.Add("X-User-Id", user);
+        if (role is not null) message.Headers.Add("X-User-Role", role);
+        return host.Client.SendAsync(message);
+    }
+
+    [Fact]
+    public async Task Audit_AuditorOnly_TenantScoped()
+    {
+        using var host = new ApiHost();
+        await Run(host, Body(approvedBy: "bob"));
+        await Run(host, Body(), tenant: "tenant-b", user: "erin");
+
+        var denied = await GetAudit(host, "tenant-a", "alice", "analyst");
+        var allowed = await GetAudit(host, "tenant-a", "dana", "auditor");
+
+        AssertProblem(denied, HttpStatusCode.Forbidden);
+        Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
+        var json = await Json(allowed);
+        Assert.True(json.GetProperty("chainValid").GetBoolean());
+        var events = json.GetProperty("events").EnumerateArray().ToList();
+        Assert.Equal(3, events.Count);
+        Assert.All(events, e => Assert.Equal("tenant-a", e.GetProperty("tenantId").GetString()));
+        Assert.Equal((await host.Events("tenant-a")).Select(e => e.EventId),
+            events.Select(e => e.GetProperty("eventId").GetString()));
+    }
+
+    [Theory]
+    [InlineData(null, "dana", "auditor")]
+    [InlineData("tenant-a", null, "auditor")]
+    [InlineData("tenant-a", "dana", null)]
+    [InlineData("tenant-a", "dana", "root")]
+    public async Task Audit_MissingOrBadIdentity_401(string? tenant, string? user, string? role)
+    {
+        using var host = new ApiHost();
+
+        AssertProblem(await GetAudit(host, tenant, user, role), HttpStatusCode.Unauthorized);
+    }
+
     [Fact]
     public async Task Health_200()
     {
@@ -320,7 +362,7 @@ public class ApiTests
     {
         using var host = new ApiHost();
 
-        Assert.Equal(HttpStatusCode.NotFound, (await host.Client.GetAsync("/api/audit")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await host.Client.GetAsync("/api/unknown")).StatusCode);
         Assert.Equal(HttpStatusCode.MethodNotAllowed, (await host.Client.GetAsync("/api/workflows/run")).StatusCode);
     }
 

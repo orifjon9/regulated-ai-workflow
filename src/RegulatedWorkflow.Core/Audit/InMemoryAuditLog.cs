@@ -14,20 +14,26 @@ public sealed class InMemoryAuditLog(TimeProvider time) : IAuditLog
             if (!_byTenant.TryGetValue(e.TenantId, out var events))
                 _byTenant[e.TenantId] = events = [];
 
-            // Sequence is assigned under the lock, so it is unique and gap-free per tenant.
-            var stored = new AuditEvent(
+            // Sequence and hash are assigned under the lock, so they are unique, gap-free and correctly
+            // linked per tenant even with parallel writers. Another tenant's events never feed this chain.
+            var previousHash = events.Count == 0 ? AuditChain.Genesis : events[^1].Hash;
+            var unsealed = new AuditEvent(
                 Guid.NewGuid().ToString("N"),
                 events.Count + 1,
                 time.GetUtcNow(),
                 e.TenantId, e.RunId, e.Type, e.ActorUserId, e.ActorRole, e.Action, e.VendorId, e.RiskLevel, e.Outcome,
                 // Copied so the caller cannot edit a stored event through the lists it passed in.
                 e.ReasonCodes.ToArray(), e.EvidenceDocumentIds.ToArray(),
-                e.ApprovedBy, e.IdempotencyKeyHash, e.QuestionHash);
+                e.ApprovedBy, e.IdempotencyKeyHash, e.QuestionHash, previousHash, Hash: "");
+            var stored = unsealed with { Hash = AuditChain.Compute(previousHash, unsealed) };
 
             events.Add(stored);
             return Task.FromResult(stored);
         }
     }
+
+    public async Task<bool> VerifyChain(string tenantId, CancellationToken cancellationToken) =>
+        AuditChain.Verify(await Query(tenantId, cancellationToken));
 
     public Task<IReadOnlyList<AuditEvent>> Query(string tenantId, CancellationToken cancellationToken)
     {

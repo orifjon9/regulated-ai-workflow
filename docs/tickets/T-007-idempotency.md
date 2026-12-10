@@ -40,3 +40,4 @@ live follow-up answer concrete.)
 ## Log
 - 2026-12-08 07:30 · claude · drafted from docs/SPEC.md and the brief
 - 2026-12-09 08:35 · owner · status approved → draft (detected)
+- 2026-12-09 23:33 · owner · status approved → draft (detected)

@@ -21,7 +21,7 @@ public sealed record NewAuditEvent(
     string? IdempotencyKeyHash,
     string? QuestionHash);
 
-// The stored event. PreviousHash and Hash arrive with the stretch hash chain (T-015).
+// The stored event. PreviousHash and Hash link it into the tenant's chain (see AuditChain); only the log sets them.
 public sealed record AuditEvent(
     string EventId,
     long Sequence,
@@ -39,4 +39,6 @@ public sealed record AuditEvent(
     IReadOnlyList<string> EvidenceDocumentIds,
     string? ApprovedBy,
     string? IdempotencyKeyHash,
-    string? QuestionHash);
+    string? QuestionHash,
+    string PreviousHash,
+    string Hash);
