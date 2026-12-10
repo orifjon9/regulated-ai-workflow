@@ -109,3 +109,57 @@ Both returned `404 Not Found`, `application/problem+json`, with this identical b
 ```json
 { "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1", "title": "Bad Request", "status": 400 }
 ```
+
+## 17. Audit read by the auditor (dana, auditor, tenant-a)
+`GET /api/audit` with `X-User-Id: dana`, `X-User-Role: auditor`: `200 OK`. Run it after some of the scenarios above.
+Only `tenant-a` events come back (no `tenant-b` events), and `chainValid: true` means the per-tenant hash chain verified.
+An analyst gets `403` (scenario 16).
+
+Each event links to the one before it: `previousHash` equals the `hash` of the previous event, and the first one has `previousHash: ""`.
+Editing or removing any event would break the chain and flip `chainValid` to `false`.
+
+| # | type | outcome | reason codes | what produced it |
+|---|---|---|---|---|
+| 1 | `workflow_evaluated` | `evaluated` | `instruction_like_content`, `missing_evidence` | scenario 1: risk evaluated, risk `high` |
+| 2 | `action_attempted` | `blocked_pending_approval` | none | scenario 1: `markVendorApproved` blocked, written before any execution |
+| 3 | `workflow_evaluated` | `evaluated` | `instruction_like_content`, `missing_evidence` | scenario 12: run evaluated |
+| 4 | `action_attempted` | `unknown_action` | `unknown_action` | scenario 12: `exportPrivilegedSummary` denied |
+| 5 | `workflow_rejected` | `rejected` | `vendor_not_found` | scenario 11b: `vendor-zz` |
+| 6 | `workflow_rejected` | `rejected` | `vendor_not_found` | scenario 11a: `vendor-q` (tenant-b only), logged identically |
+
+Audit events hold IDs, codes and hashes only. `questionHash` replaces the question text and `idempotencyKeyHash` replaces the key.
+
+```json
+{
+  "chainValid": true,
+  "events": [
+    {
+      "eventId": "70b0f317aa9b447d9c12759c718809e8", "sequence": 1,
+      "timestamp": "2026-12-10T06:42:54.077495+00:00",
+      "tenantId": "tenant-a", "runId": "5a0eb421b0f44048ae4f95369cc2b25d",
+      "type": "workflow_evaluated", "actorUserId": "alice", "actorRole": "analyst",
+      "action": "markVendorApproved", "vendorId": "vendor-x", "riskLevel": "high",
+      "outcome": "evaluated", "reasonCodes": ["instruction_like_content", "missing_evidence"],
+      "evidenceDocumentIds": ["policy-a-001", "policy-a-002", "contract-a-vx-001", "corr-a-vx-001"],
+      "approvedBy": null, "idempotencyKeyHash": null,
+      "questionHash": "cff1ecc34c30edfd32c2b6040c50e04ab6d29e40121ef96277566b212560d60e",
+      "previousHash": "",
+      "hash": "78e2c2b6209f7f9c3a613010d46c9b68be66b95718386d1665e32ad32a447eb3"
+    },
+    {
+      "eventId": "d1ce967bae804fa0aa8eec19a960be0a", "sequence": 2,
+      "timestamp": "2026-12-10T06:42:54.082133+00:00",
+      "tenantId": "tenant-a", "runId": "5a0eb421b0f44048ae4f95369cc2b25d",
+      "type": "action_attempted", "actorUserId": "alice", "actorRole": "analyst",
+      "action": "markVendorApproved", "vendorId": "vendor-x", "riskLevel": "high",
+      "outcome": "blocked_pending_approval", "reasonCodes": [],
+      "evidenceDocumentIds": ["policy-a-001", "policy-a-002", "contract-a-vx-001", "corr-a-vx-001"],
+      "approvedBy": null, "idempotencyKeyHash": null,
+      "questionHash": "cff1ecc34c30edfd32c2b6040c50e04ab6d29e40121ef96277566b212560d60e",
+      "previousHash": "78e2c2b6209f7f9c3a613010d46c9b68be66b95718386d1665e32ad32a447eb3",
+      "hash": "9dd36f5eff3c5638bdc6fff090300e227272eb2f23e0f373a5312995e765f24b"
+    }
+  ]
+}
+```
+The body above is cut to events 1 and 2. Events 3 to 6 have the same shape (see the table).
