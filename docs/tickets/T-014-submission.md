@@ -40,3 +40,4 @@ The repository is clean, reproducible and ready to make public on interview day.
 - 2026-12-09 22:34 · claude · status in_progress → in_review; activity since in_progress: 2 edits across 1 files, 6 shell commands, 0 blocked attempts
 - 2026-12-09 22:37 · ticket-reviewer · review 1: VERDICT PASS (docs/reviews/T-014-review-1.md)
 - 2026-12-09 22:39 · owner · status in_review → done (detected)
+- 2026-12-09 22:43 · owner · committed 356d285 "docs: record submission-readiness checks and draft the developer guide ticket"

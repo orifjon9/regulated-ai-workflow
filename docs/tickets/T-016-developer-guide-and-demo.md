@@ -42,3 +42,4 @@ A new developer can find where to start, run and test the project, and see what 
 ## Log
 - 2026-12-09 22:39 · claude · drafted from the owner's request after T-014; stretch because the brief's required notes are done (T-012)
 - 2026-12-09 22:34 · claude · ticket created (draft)
+- 2026-12-09 22:43 · owner · committed 356d285 "docs: record submission-readiness checks and draft the developer guide ticket"

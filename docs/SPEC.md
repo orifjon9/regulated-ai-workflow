@@ -33,8 +33,7 @@ brief requires) and **Stretch** (built only after core, and labelled as such in 
 
 ### Out of scope (brief says don't)
 UI, database, queue, vector store, cloud deployment, real auth provider, real LLM, real email or vendor APIs,
-irreversible actions, full policy engine. **Do not pre-build `exportPrivilegedSummary`** — that is the live
-interview change.
+irreversible actions, full policy engine. **Do not pre-build `exportPrivilegedSummary`** — that is the live change.
 
 ---
 

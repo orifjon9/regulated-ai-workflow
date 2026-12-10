@@ -79,7 +79,7 @@ reopen it: `/ticket T-0NN draft`.
 
 ## 5. Order of work
 
-**Core** (everything the brief requires), in this order:
+**Core** (everything the requirements ask for), in this order:
 
 T-001 → T-002 → T-003 → T-004 → `/check` → T-005 → T-006 → T-008 → T-009 → T-011 → T-012 → T-014
 
@@ -87,7 +87,7 @@ T-001 → T-002 → T-003 → T-004 → `/check` → T-005 → T-006 → T-008 �
 
 T-010 CLI → T-007 idempotency → T-015 audit chain + endpoint → T-013 CI
 
-**Time box:** the brief allows 30 minutes, hard cap 1 hour.
+**Time limit:** 30 minutes, hard cap 1 hour.
 - At the 1-hour mark, wherever you are: `git tag timebox-1h`
 - When T-014 passes: `git tag core-complete`
 - The README's "Scope and time" section states what was built within the cap and what came after.
@@ -109,7 +109,7 @@ Editing the `status:` line by hand also works; the next prompt records it in the
 **Work commands:**
 | Command | Use it to |
 |---|---|
-| `/status` | See the board, next action, time box and AI activity numbers |
+| `/status` | See the board, next action, time spent and AI activity numbers |
 | `/ticket T-0NN` | Plan and build an approved ticket |
 | `/review T-0NN` | Get an independent verdict on a ticket in review |
 | `/check` | Security review of all uncommitted changes |
@@ -145,7 +145,7 @@ delete an entry.
 | Claude | The approved plan, decisions, deviations, the evidence per criterion, open questions |
 | You | Anything you want on record: add a last line `- owner · your note` (the time is added for you) |
 
-Use the logs for `AI_USAGE.md` and in the interview: each one shows what was planned, what was blocked and what the
+Use the logs for `AI_USAGE.md` and when presenting the project: each one shows what was planned, what was blocked and what the
 review caught.
 
 ---
@@ -226,5 +226,5 @@ The full list is in `CLAUDE.md` ("Security invariants") and `.claude/rules/`.
 ## 14. Before you submit
 
 Ticket T-014 covers it. In short: fresh clone → `dotnet test` → run the API; no `prep/`, `.claude/logs/`, `bin/` or
-`obj/` in git; time spent in the README; tags in place; make the repo public on interview day and open it logged
+`obj/` in git; time spent in the README; tags in place; make the repo public when ready and open it logged
 out to check.

@@ -2,12 +2,12 @@
 
 ## Tools
 - Claude Code (Claude Sonnet 5.5) in VS Code.
-- Claude (chat) to turn the brief into `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and the
+- Claude (chat) to turn the requirements into `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and the
   ticket backlog before any code.
 
 ## How I kept control
 - **Design and plan first, by me.** Spec, decisions and tickets with testable acceptance criteria, split into
-  core (the brief) and stretch.
+  core (the requirements) and stretch.
   I approved each ticket myself; Claude cannot approve (a hook enforces it).
 - **One ticket at a time.** Claude planned, I approved the plan, then it built and tested that ticket only.
   A hook blocks code changes unless exactly one ticket is in progress.

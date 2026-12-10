@@ -68,7 +68,7 @@ SPEC requirements with no acceptance criterion:
 
 [MUST] T-006, T-008 — Singleton registration is only specified for T-002's stores. Nothing requires it for the audit log (invariant 10). → AC: `IAuditLog` is a singleton and events survive across requests.
 
-[MUST] T-014 — AC5 needs the interview-day publish, so T-014 cannot be `done` before then, and the core-before-stretch hook then blocks every stretch ticket. → Move publishing out of the ACs.
+[MUST] T-014 — AC5 needs the x-day publish, so T-014 cannot be `done` before then, and the core-before-stretch hook then blocks every stretch ticket. → Move publishing out of the ACs.
 
 [SHOULD] T-011 — `/check` reviews only uncommitted changes. If each ticket is committed first, the input is empty and AC2 passes vacuously. → Require a review of all of `src/`, or say how to get that scope.
 
